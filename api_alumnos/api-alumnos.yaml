@@ -1,0 +1,175 @@
+openapi: 3.0.0
+info:
+  title: API Servicio de Alumnos - KALTUM ABDALA
+  version: 1.0.0
+  description: Documentación interactiva del Servicio de Alumnos.
+servers:
+  - url: http://localhost:3000
+
+paths:
+  /alumnos:
+    get:
+      summary: Obtener lista de alumnos
+      description: Devuelve todos los alumnos registrados.
+      responses:
+        "200":
+          description: Lista de alumnos obtenida correctamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Alumno"
+              example:
+                - id: 1
+                  nombre: Esmeralda Urbina
+                  matricula: "123456789"
+                  correo: esmeralda@correo.com
+    post:
+      summary: Crear alumno
+      description: Crea un alumno con nombre, matrícula y correo.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AlumnoCreate"
+            example:
+              nombre: Nelson Ricardo
+              matricula: "987654321"
+              correo: nelson@correo.com
+      responses:
+        "201":
+          description: Alumno creado correctamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alumno"
+        "400":
+          description: Parámetros inválidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /alumnos/{id}:
+    get:
+      summary: Obtener alumno por ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "200":
+          description: Alumno encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alumno"
+        "404":
+          description: Alumno no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    put:
+      summary: Actualizar alumno
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AlumnoCreate"
+            example:
+              nombre: Esmeralda Urbina Cinto
+              matricula: "123456789"
+              correo: esmeralda.urbina@correo.com
+      responses:
+        "200":
+          description: Alumno actualizado correctamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alumno"
+        "400":
+          description: Parámetros inválidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Alumno no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      summary: Eliminar alumno
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "204":
+          description: Alumno eliminado correctamente (sin contenido)
+        "404":
+          description: Alumno no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+components:
+  schemas:
+    Alumno:
+      type: object
+      required: [id, nombre, matricula, correo]
+      properties:
+        id:
+          type: integer
+          example: 1
+        nombre:
+          type: string
+          example: Esmeralda Urbina
+        matricula:
+          type: string
+          example: "123456789"
+        correo:
+          type: string
+          format: email
+          example: esmeralda@correo.com
+
+    AlumnoCreate:
+      type: object
+      required: [nombre, matricula, correo]
+      properties:
+        nombre:
+          type: string
+        matricula:
+          type: string
+        correo:
+          type: string
+          format: email
+
+    Error:
+      type: object
+      properties:
+        mensaje:
+          type: string
+          example: Alumno no encontrado
+        detalle:
+          type: string
+          example: El campo 'correo' es obligatorio y debe ser string.
